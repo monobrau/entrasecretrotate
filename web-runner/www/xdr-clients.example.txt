@@ -1,0 +1,5 @@
+# Client Name|Code. Copy this file to xdr-clients.txt and replace the samples.
+# The real client list stays on the machine that runs the rotator. Do not commit it.
+Contoso Legal|ContosoLegal
+Fabrikam Retail - North|FabrikamRetail
+Fabrikam Retail - South|FabrikamRetail

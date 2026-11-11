@@ -1,8 +1,11 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const logEl = $('log');
+  const NAME_KEY = 'esr.techName';
   let selected = null;
+  let labUsers = [];
   let appsMode = null; // 'expired' | 'all'
+  let lastSecretDisplayName = null;
 
   function log(msg) {
     const line = `[${new Date().toLocaleTimeString()}] ${msg}`;
@@ -14,6 +17,188 @@
     const el = $('actionMsg');
     el.textContent = text || '';
     el.className = ok === true ? 'ok' : ok === false ? 'err' : 'muted';
+  }
+
+  function setTicketMsg(text, ok) {
+    const el = $('ticketMsg');
+    el.textContent = text || '';
+    el.className = ok === true ? 'ok' : ok === false ? 'err' : 'muted';
+  }
+
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function timeOfDayBucket(d = new Date()) {
+    const h = d.getHours();
+    if (h >= 5 && h < 12) return 'morning';
+    if (h >= 12 && h < 17) return 'afternoon';
+    if (h >= 17 && h < 22) return 'evening';
+    return 'late';
+  }
+
+  function buildGreeting(when = new Date()) {
+    const bucket = timeOfDayBucket(when);
+    const pools = {
+      morning: [
+        'Good morning,',
+        'Morning,',
+        'Good morning,',
+        'Hope your morning is going well.',
+        'Good morning, and thank you for your time.',
+      ],
+      afternoon: [
+        'Good afternoon,',
+        'Afternoon,',
+        'Good afternoon,',
+        'Hope your afternoon is going well.',
+        'Good afternoon, and thank you for your time.',
+      ],
+      evening: [
+        'Good evening,',
+        'Evening,',
+        'Good evening,',
+        'Hope your evening is going well.',
+        'Good evening, and thank you for your time.',
+      ],
+      late: [
+        'Hello,',
+        'Hi,',
+        'Hello,',
+        'Thank you for your time.',
+        'Hello, and thank you for working with us.',
+      ],
+    };
+    return pick(pools[bucket]);
+  }
+
+  function buildSignoff(name) {
+    const n = (name || '').trim();
+    if (!n) {
+      return pick([
+        'Best regards,',
+        'Kind regards,',
+        'Regards,',
+        'Thank you,',
+      ]);
+    }
+    const openers = [
+      'Best regards,',
+      'Kind regards,',
+      'Regards,',
+      'Thank you,',
+      'Respectfully,',
+      'Best regards,',
+      'Kind regards,',
+    ];
+    return `${pick(openers)}\n${n}`;
+  }
+
+  function defaultSecretDisplayName() {
+    return `secret${new Date().getFullYear()}`;
+  }
+
+  function formatTicketDate(d = new Date()) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function buildTicketNote(opts = {}) {
+    const displayName = opts.displayName || lastSecretDisplayName || defaultSecretDisplayName();
+    const when = opts.when || new Date();
+    const techName = opts.techName != null ? opts.techName : ($('techName').value || localStorage.getItem(NAME_KEY) || '');
+    const greeting = buildGreeting(when);
+    const signoff = buildSignoff(techName);
+    const appLine = selected && selected.displayName
+      ? `- Application: ${selected.displayName}`
+      : '- Application: (select or note the Entra app name)';
+
+    return `${greeting}
+
+Barracuda XDR O365 Monitoring Integration - Secret Update
+
+Action Summary:
+- Logged into Barracuda XDR portal
+- Reviewed Microsoft Office 365 integration
+- Integration reported that the Entra application secret had expired
+- Logged into Microsoft Entra
+- Reviewed the secret and confirmed it had expired
+${appLine}
+- Generated new secret with description: ${displayName}
+- Implemented new secret in Barracuda XDR portal
+- Waited until change propagated
+- Tested new secret
+- Test was successful
+- Saved secret in the portal
+- All tasks complete
+
+Date of update: ${formatTicketDate(when)}
+
+What is this?
+The secret used for the secure connection between your Microsoft 365 environment and the Barracuda XDR monitoring system has expired. This process updates the expired secret to restore the connection and ensure that the Barracuda XDR system can continue to access and monitor your Microsoft 365 activity, keeping your integration functional and operational.
+
+Why is this needed?
+When secrets expire, the integration between Microsoft 365 and Barracuda XDR stops working, which means monitoring and alerting capabilities are disrupted. Updating the expired secret is essential to restore monitoring functionality and ensure that your organization's security monitoring and alerting systems remain operational. This is a critical maintenance task to keep your M365 monitoring functional and protect against cyber threats.
+
+Next steps for the customer:
+- No action is required unless we ask you to validate alerts or portal access after the update.
+- If Barracuda XDR still shows an authentication or integration error after this change, reply to this ticket and we will re-check the secret and consent state.
+
+${signoff}
+`;
+  }
+
+  function refreshTicketNote(displayName) {
+    $('ticketNote').value = buildTicketNote({ displayName });
+  }
+
+  function labUserId() {
+    const match = document.cookie.match(/(?:^|; )lab_user=([^;]*)/);
+    if (match) {
+      try { return decodeURIComponent(match[1]); } catch { return match[1]; }
+    }
+    return localStorage.getItem('lab.userId') || '';
+  }
+
+  function setLabUserCookie(id) {
+    const value = id || '';
+    if (value) localStorage.setItem('lab.userId', value);
+    else localStorage.removeItem('lab.userId');
+    const host = location.hostname;
+    const domain = host.endsWith('.lab.river-run.com') ? '; Domain=.lab.river-run.com' : '';
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = 'lab_user=' + encodeURIComponent(value) + '; Path=/; Max-Age=' + (value ? '31536000' : '0') + '; SameSite=Lax' + domain + secure;
+  }
+
+  function escapeOpt(s) {
+    return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  function fillLabUser(id) {
+    const person = labUsers.find((u) => u.id === id);
+    $('techName').value = person ? (person.name || '') : '';
+    const bits = [];
+    if (person && person.email) bits.push(person.email);
+    if (person && person.memberIdentifier) bits.push(person.memberIdentifier);
+    $('nameSaved').textContent = bits.join(', ');
+  }
+
+  function renderLabUsers(selectId) {
+    const current = selectId || $('labUser').value || labUserId();
+    $('labUser').innerHTML = '<option value="">Not selected</option>' + labUsers.map((u) => (
+      '<option value="' + escapeOpt(u.id) + '">' + escapeOpt(u.name) + '</option>'
+    )).join('');
+    const known = labUsers.some((u) => u.id === current);
+    $('labUser').value = known ? current : '';
+    if (known) setLabUserCookie(current);
+    fillLabUser($('labUser').value);
+  }
+
+  async function loadLabUsers() {
+    const data = await api('/api/lab-users');
+    labUsers = Array.isArray(data.users) ? data.users : [];
+    renderLabUsers(labUserId());
+    refreshTicketNote();
   }
 
   async function api(path, opts = {}) {
@@ -209,11 +394,38 @@
       });
       $('secretText').value = data.secretText || '';
       $('btnCopySecret').disabled = !data.secretText;
+      lastSecretDisplayName = data.displayName || defaultSecretDisplayName();
+      refreshTicketNote(lastSecretDisplayName);
       setMsg(`Secret created (${data.displayName}). Copy it now; it is shown only once.`, true);
       log(`Generated secret for ${selected.displayName}: ${data.displayName}`);
     } catch (e) {
       setMsg(e.message, false);
       log(e.message);
+    }
+  });
+
+  $('labUser').addEventListener('change', () => {
+    setLabUserCookie($('labUser').value);
+    fillLabUser($('labUser').value);
+    refreshTicketNote();
+  });
+  $('btnRefreshTicket').addEventListener('click', () => {
+    refreshTicketNote();
+    setTicketMsg('Note refreshed (new greeting and signoff).', true);
+  });
+  $('btnCopyTicket').addEventListener('click', async () => {
+    const t = $('ticketNote').value;
+    if (!t.trim()) {
+      setTicketMsg('Nothing to copy.', false);
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(t);
+      setTicketMsg('Ticket note copied to clipboard.', true);
+      log('Ticket note copied.');
+    } catch {
+      $('ticketNote').select();
+      setTicketMsg('Select and copy manually (clipboard API blocked).', false);
     }
   });
 
@@ -268,6 +480,17 @@
       setMsg('Select and copy manually (clipboard API blocked).', false);
     }
   });
+
+  const xdrLink = $('openXdrList');
+  if (xdrLink) {
+    xdrLink.addEventListener('click', (e) => {
+      const w = window.open('/xdr', 'esr-xdr-list', 'width=1240,height=900,resizable=yes,scrollbars=yes');
+      if (w) e.preventDefault();
+    });
+  }
+
+  loadLabUsers().catch((e) => { $('nameSaved').textContent = e.message; });
+  refreshTicketNote();
 
   loadTenants()
     .then(refreshStatus)

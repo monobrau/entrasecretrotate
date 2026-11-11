@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>XDR rotation list</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="app.css?v=2" />
+</head>
+<body class="xdr">
+  <h1>XDR rotation list</h1>
+  <p class="muted">When the tenant name is filled in, pick the Barracuda app if it is blank, then Generate and copy the secret. Add and test it in the Barracuda XDR website, then take the next row. Rows that share a tenant use one app registration and one new secret. When the tenant is blank, that customer is not in ESR yet: add the app registration, then do the same.</p>
+
+  <div class="card" id="secretPanel" hidden>
+    <h2>New secret — copy now</h2>
+    <p id="secretFor" class="muted"></p>
+    <input type="text" id="secretText" class="secretBox" readonly />
+    <div class="row">
+      <button type="button" id="btnCopySecret" class="primary">Copy secret</button>
+      <button type="button" id="btnHideSecret">Hide</button>
+    </div>
+  </div>
+
+  <div class="card" id="sharedCard">
+    <h2>Add an ESR app</h2>
+    <p class="muted">Select the client first. Sign in as that customer's Entra admin. This saves the app ESR uses to reach the tenant. It is not the Barracuda app.</p>
+    <div id="deviceBanner" class="sub" hidden>
+      <p>Open <a id="deviceUrl" href="https://login.microsoft.com/device" target="_blank" rel="noopener">login.microsoft.com/device</a> and enter this code with that tenant's admin account.</p>
+      <p id="deviceCode" class="secretBox"></p>
+      <p id="deviceStatus" class="muted"></p>
+      <button type="button" id="btnCancelSignIn">Dismiss code</button>
+    </div>
+    <div class="row">
+      <label>Client
+        <select id="signInClient">
+          <option value="">Select a client</option>
+        </select>
+      </label>
+      <button type="button" id="btnCreateApp" class="primary">Sign in and create app</button>
+      <button type="button" id="btnUpdateApp">Sign in and update app</button>
+    </div>
+    <p id="sharedMsg" class="muted"></p>
+    <details>
+      <summary>Or paste an existing app</summary>
+      <div class="row">
+        <label>Tenant id <input type="text" id="sharedTenantId" placeholder="tenant GUID" /></label>
+        <label>Tenant name <input type="text" id="sharedTenantName" placeholder="optional" /></label>
+        <label>Application (client) id <input type="text" id="sharedClientId" placeholder="app id GUID" /></label>
+        <label>Client secret <input type="password" id="sharedSecret" autocomplete="off" /></label>
+        <button type="button" id="btnSaveShared">Save for XOA</button>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <button type="button" id="btnMatchTenants">Re-match tenants</button>
+      <button type="button" id="btnMatchApps" class="primary">Match app registrations</button>
+      <button type="button" id="btnAdd">Add client</button>
+      <button type="button" id="btnReloadSeed">Add missing spreadsheet clients</button>
+      <label>Show
+        <select id="filter">
+          <option value="all">All</option>
+          <option value="needs-tenant">Not in ESR</option>
+          <option value="needs-app">Pick Barracuda app</option>
+          <option value="ready">Ready to rotate</option>
+          <option value="complete">Complete</option>
+          <option value="generated">Secret generated</option>
+          <option value="error">Error</option>
+        </select>
+      </label>
+      <label>Search <input type="text" id="q" placeholder="client, tenant, or app" /></label>
+    </div>
+    <p id="summary" class="muted"></p>
+    <p id="progress" class="muted"></p>
+    <div class="tableWrap xdrTable">
+      <table class="data plain" id="listTable">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Tenant</th>
+            <th>App registration</th>
+            <th>Current secret</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <details style="margin-top:0.75rem">
+      <summary>Add names</summary>
+      <p class="muted">One client per line. Names already on the list are skipped.</p>
+      <textarea id="paste" rows="6" style="width:100%;box-sizing:border-box"></textarea>
+      <button type="button" id="btnImport">Add to list</button>
+    </details>
+  </div>
+
+  <dialog id="editDialog">
+    <h2 id="editTitle">Client</h2>
+    <label>Client name <input type="text" id="editName" /></label>
+    <p id="editCode" class="muted"></p>
+    <label>Tenant
+      <input type="text" id="editTenantSearch" placeholder="filter tenants" />
+      <select id="editTenant" size="6"></select>
+    </label>
+    <button type="button" id="btnLoadApps">Load app registrations</button>
+    <label>App registration
+      <input type="text" id="editAppSearch" placeholder="filter apps" />
+      <select id="editApp" size="8"></select>
+    </label>
+    <label>Or paste the app id
+      <input type="text" id="editAppId" placeholder="application (client) id or object id" />
+    </label>
+    <p id="editHint" class="muted">Pick the tenant, then pick an app or paste its id. A pasted id is looked up in that tenant and saved on the row. Saving a tenant with no app clears the app.</p>
+    <div class="row">
+      <button type="button" id="editSave" class="primary">Save</button>
+      <button type="button" id="editCancel">Cancel</button>
+    </div>
+  </dialog>
+
+  <script src="xdr.js?v=9"></script>
+</body>
+</html>

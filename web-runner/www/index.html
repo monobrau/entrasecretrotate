@@ -9,7 +9,7 @@
 </head>
 <body>
   <h1>Entra Secret Rotate</h1>
-  <p class="muted">Uses the same Graph app registrations as XOA (EOA store). Create/update apps in XOA.</p>
+  <p class="muted">Uses the same Graph app registrations as XOA (EOA store). Create/update apps in XOA. <a href="/xdr" target="esr-xdr-list" id="openXdrList">XDR rotation list</a> opens in its own window.</p>
 
   <div class="card">
     <h2>Tenant</h2>
@@ -58,6 +58,25 @@
       </div>
     </div>
     <div id="actionMsg" class="muted" style="margin-top:0.5rem"></div>
+  </div>
+
+  <div class="card">
+    <h2>Ticket note</h2>
+    <p class="muted">ConnectWise-style note for Barracuda XDR secret rotation. Greeting and signoff vary by time of day and your name.</p>
+    <div class="row">
+      <label>You
+        <select id="labUser"><option value="">Not selected</option></select>
+      </label>
+      <span id="nameSaved" class="muted"></span>
+    </div>
+    <p class="muted">Pick yourself. The note signs with that name. <a href="https://people.example.lan/">Manage people</a></p>
+    <input type="hidden" id="techName" />
+    <div class="row">
+      <button type="button" id="btnRefreshTicket">Refresh note</button>
+      <button type="button" id="btnCopyTicket" class="primary">Copy ticket note</button>
+    </div>
+    <textarea id="ticketNote" class="ticketBox" rows="18" spellcheck="true" aria-label="Ticket note"></textarea>
+    <div id="ticketMsg" class="muted" style="margin-top:0.5rem"></div>
   </div>
 
   <div class="card">

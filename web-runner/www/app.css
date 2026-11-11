@@ -23,4 +23,34 @@ table.data tbody tr { cursor: pointer; }
 table.data tbody tr:hover { background: #f6f8fa; }
 table.data tbody tr.selected { background: #ddf4ff; }
 .secretBox { width: 100%; max-width: 100%; box-sizing: border-box; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; padding: 0.45rem; }
+.ticketBox {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-top: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  font-family: Segoe UI, system-ui, sans-serif;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  resize: vertical;
+  min-height: 14rem;
+}
 footer { margin-top: 1rem; color: #57606a; font-size: 0.85rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+body.xdr { max-width: 1240px; }
+body.xdr #deviceBanner { margin: 0.6rem 0; padding: 0.65rem 0.75rem; background: #f6f8fa; border-radius: 6px; }
+body.xdr #deviceCode { font-size: 1.35rem; letter-spacing: 0.14em; font-weight: 650; }
+body.xdr details { margin-top: 0.75rem; }
+table.data.plain tbody tr { cursor: default; }
+table.data td .sub { display: block; color: #57606a; font-size: 0.78rem; }
+table.data tr.generated { background: #f6fef9; }
+table.data tr.complete { background: #dafbe1; }
+table.data tr.complete td:first-child { font-weight: 650; box-shadow: inset 4px 0 0 #1a7f37; }
+.xdrTable { max-height: 70vh; }
+dialog { border: 1px solid #d0d7de; border-radius: 8px; padding: 1rem 1.25rem; width: min(36rem, 92vw); }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+dialog label { display: flex; flex-direction: column; align-items: stretch; margin: 0 0 0.65rem; }
+dialog select, dialog input[type="text"], dialog textarea { width: 100%; box-sizing: border-box; min-width: 0; }
+.secretBox { margin-top: 0.35rem; }
+button.linkish { background: none; border: none; color: #0969da; padding: 0; text-decoration: underline; }
